@@ -1,0 +1,653 @@
+CREATE DATABASE  IF NOT EXISTS `connetfood` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `connetfood`;
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+--
+-- Host: localhost    Database: connetfood
+-- ------------------------------------------------------
+-- Server version	8.0.46
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `alimento`
+--
+
+DROP TABLE IF EXISTS `alimento`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `alimento` (
+  `id_alimento` int NOT NULL AUTO_INCREMENT,
+  `id_categoria` int DEFAULT NULL,
+  `nome` varchar(100) NOT NULL,
+  `unidade_medida` varchar(20) NOT NULL DEFAULT 'kg',
+  `fator_co2_kg` decimal(8,3) NOT NULL,
+  `refeicoes_por_kg` decimal(8,2) NOT NULL,
+  PRIMARY KEY (`id_alimento`),
+  KEY `fk_alimento_categoria` (`id_categoria`),
+  CONSTRAINT `fk_alimento_categoria` FOREIGN KEY (`id_categoria`) REFERENCES `categoria_alimento` (`id_categoria`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `alimento`
+--
+
+LOCK TABLES `alimento` WRITE;
+/*!40000 ALTER TABLE `alimento` DISABLE KEYS */;
+INSERT INTO `alimento` VALUES (1,2,'Pao frances','kg',1.000,12.00),(2,1,'Banana','kg',0.700,6.00),(3,1,'Tomate','kg',1.100,5.00),(4,3,'Leite','kg',1.500,4.00),(5,4,'Feijao','kg',2.000,8.00),(6,5,'Refeicao pronta','kg',3.000,3.00);
+/*!40000 ALTER TABLE `alimento` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `categoria_alimento`
+--
+
+DROP TABLE IF EXISTS `categoria_alimento`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `categoria_alimento` (
+  `id_categoria` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  `descricao` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id_categoria`),
+  UNIQUE KEY `ct_alimento_nome` (`nome`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `categoria_alimento`
+--
+
+LOCK TABLES `categoria_alimento` WRITE;
+/*!40000 ALTER TABLE `categoria_alimento` DISABLE KEYS */;
+INSERT INTO `categoria_alimento` VALUES (1,'Hortifruti','Frutas, legumes e verduras'),(2,'Panificacao','Paes e produtos de padaria'),(3,'Laticinios','Leite e derivados'),(4,'Graos e cereais','Arroz, feijao e similares'),(5,'Refeicoes prontas','Refeicoes preparadas e nao servidas');
+/*!40000 ALTER TABLE `categoria_alimento` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `demanda_instituicao`
+--
+
+DROP TABLE IF EXISTS `demanda_instituicao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `demanda_instituicao` (
+  `id_demanda` int NOT NULL AUTO_INCREMENT,
+  `id_organizacao` int NOT NULL,
+  `id_alimento` int NOT NULL,
+  `quantidade_necessaria` decimal(10,2) NOT NULL,
+  `periodo_referencia` varchar(50) NOT NULL,
+  `data_prevista` date NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'ABERTA',
+  PRIMARY KEY (`id_demanda`),
+  UNIQUE KEY `uq_demanda` (`id_organizacao`,`id_alimento`,`periodo_referencia`),
+  KEY `idx_demanda_alimento_status` (`id_alimento`,`status`),
+  CONSTRAINT `fk_demanda_alimento` FOREIGN KEY (`id_alimento`) REFERENCES `alimento` (`id_alimento`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_demanda_organizacao` FOREIGN KEY (`id_organizacao`) REFERENCES `organizacao` (`id_organizacao`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_demanda_quantidade` CHECK ((`quantidade_necessaria` > 0)),
+  CONSTRAINT `ck_demanda_status` CHECK ((`status` in (_utf8mb4'ABERTA',_utf8mb4'ATENDIDA',_utf8mb4'CANCELADA')))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `demanda_instituicao`
+--
+
+LOCK TABLES `demanda_instituicao` WRITE;
+/*!40000 ALTER TABLE `demanda_instituicao` DISABLE KEYS */;
+INSERT INTO `demanda_instituicao` VALUES (1,4,1,30.00,'2026-11','2026-12-07','ABERTA'),(2,4,2,20.00,'2026-11','2026-12-07','ABERTA'),(3,5,5,40.00,'2026-11','2026-12-10','ABERTA'),(4,6,6,15.00,'2026-11','2026-12-03','ABERTA');
+/*!40000 ALTER TABLE `demanda_instituicao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `doacao`
+--
+
+DROP TABLE IF EXISTS `doacao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `doacao` (
+  `id_doacao` int NOT NULL AUTO_INCREMENT,
+  `id_organizacao` int NOT NULL,
+  `data_doacao` date NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'RESERVADA',
+  `data_cadastrada` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_doacao`),
+  KEY `idx_doacaoorg_status` (`id_organizacao`,`status`),
+  KEY `idx_doacao_data` (`data_doacao`),
+  CONSTRAINT `fk_doacao_organizacao` FOREIGN KEY (`id_organizacao`) REFERENCES `organizacao` (`id_organizacao`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_doacao_status` CHECK ((`status` in (_utf8mb4'RESERVADO',_utf8mb4'EM ROTA',_utf8mb4'CONCLUIDO',_utf8mb4'CANCELADO')))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `doacao`
+--
+
+LOCK TABLES `doacao` WRITE;
+/*!40000 ALTER TABLE `doacao` DISABLE KEYS */;
+INSERT INTO `doacao` VALUES (1,4,'2026-11-22','CONCLUIDO','2026-11-30 20:19:57'),(2,5,'2026-11-26','CONCLUIDO','2026-11-30 20:19:57'),(3,6,'2026-11-29','CONCLUIDO','2026-11-30 20:19:57'),(4,4,'2026-11-30','RESERVADO','2026-11-30 20:19:57');
+/*!40000 ALTER TABLE `doacao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `endereco`
+--
+
+DROP TABLE IF EXISTS `endereco`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `endereco` (
+  `id_endereco` int NOT NULL AUTO_INCREMENT,
+  `logradouro` varchar(150) NOT NULL,
+  `numero` varchar(10) DEFAULT NULL,
+  `complemento` varchar(60) DEFAULT NULL,
+  `bairro` varchar(80) NOT NULL,
+  `cidade` varchar(80) NOT NULL,
+  `estado` char(2) NOT NULL,
+  `CEP` char(8) NOT NULL,
+  PRIMARY KEY (`id_endereco`),
+  KEY `idx_endereco_cidade` (`estado`,`cidade`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `endereco`
+--
+
+LOCK TABLES `endereco` WRITE;
+/*!40000 ALTER TABLE `endereco` DISABLE KEYS */;
+INSERT INTO `endereco` VALUES (1,'Rua das Palmeiras','120',NULL,'Vila Mariana','Sao Paulo','SP','04101000'),(2,'Avenida das Acacias','850',NULL,'Pinheiros','Sao Paulo','SP','05422000'),(3,'Rua do Comercio','45',NULL,'Mooca','Sao Paulo','SP','03102000'),(4,'Rua da Esperanca','300',NULL,'Liberdade','Sao Paulo','SP','01503000'),(5,'Rua Solidaria','77',NULL,'Santana','Sao Paulo','SP','02012000'),(6,'Alameda do Acolhimento','15',NULL,'Ipiranga','Sao Paulo','SP','04206000');
+/*!40000 ALTER TABLE `endereco` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `historico_desperdicio`
+--
+
+DROP TABLE IF EXISTS `historico_desperdicio`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `historico_desperdicio` (
+  `id_historico` int NOT NULL AUTO_INCREMENT,
+  `id_oferta` int NOT NULL,
+  `quantidade_aproveitada` decimal(10,2) NOT NULL,
+  `quantidade_descartada` decimal(10,2) NOT NULL,
+  `motivo` varchar(200) DEFAULT NULL,
+  `data_registro` date NOT NULL DEFAULT (curdate()),
+  PRIMARY KEY (`id_historico`),
+  UNIQUE KEY `uq_historico_oferta` (`id_oferta`),
+  KEY `idx_historico_data` (`data_registro`),
+  CONSTRAINT `fk_historico_oferta` FOREIGN KEY (`id_oferta`) REFERENCES `oferta_alimento` (`id_oferta`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_historico_aproveitada` CHECK ((`quantidade_aproveitada` >= 0)),
+  CONSTRAINT `ck_historico_descartada` CHECK ((`quantidade_descartada` >= 0))
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `historico_desperdicio`
+--
+
+LOCK TABLES `historico_desperdicio` WRITE;
+/*!40000 ALTER TABLE `historico_desperdicio` DISABLE KEYS */;
+INSERT INTO `historico_desperdicio` VALUES (1,2,12.00,1.50,'Sobra descartada por baixa qualidade','2026-11-26'),(2,6,10.00,0.00,NULL,'2026-11-29');
+/*!40000 ALTER TABLE `historico_desperdicio` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `item_doacao`
+--
+
+DROP TABLE IF EXISTS `item_doacao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `item_doacao` (
+  `id_item_doacao` int NOT NULL AUTO_INCREMENT,
+  `id_doacao` int NOT NULL,
+  `id_oferta` int NOT NULL,
+  `quantidade_doada` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`id_item_doacao`),
+  UNIQUE KEY `uq_item_doacao_oferta` (`id_doacao`,`id_oferta`),
+  KEY `idx_item_oferta` (`id_oferta`),
+  CONSTRAINT `fk_item_doacao` FOREIGN KEY (`id_doacao`) REFERENCES `doacao` (`id_doacao`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_item_oferta` FOREIGN KEY (`id_oferta`) REFERENCES `oferta_alimento` (`id_oferta`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `item_doada_quantidade` CHECK ((`quantidade_doada` > 0))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `item_doacao`
+--
+
+LOCK TABLES `item_doacao` WRITE;
+/*!40000 ALTER TABLE `item_doacao` DISABLE KEYS */;
+INSERT INTO `item_doacao` VALUES (1,1,1,15.00),(2,2,2,12.00),(3,3,6,10.00),(4,4,4,5.00);
+/*!40000 ALTER TABLE `item_doacao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `log_auditoria`
+--
+
+DROP TABLE IF EXISTS `log_auditoria`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `log_auditoria` (
+  `id_log` bigint NOT NULL AUTO_INCREMENT,
+  `id_usuario` int DEFAULT NULL,
+  `tabela` varchar(50) NOT NULL,
+  `operacao` varchar(10) NOT NULL,
+  `id_registro` int NOT NULL,
+  `dados_antes` json DEFAULT NULL,
+  `dados_depois` json DEFAULT NULL,
+  `data_hora` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_log`),
+  KEY `fk_log_usuario` (`id_usuario`),
+  CONSTRAINT `fk_log_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`) ON DELETE SET NULL,
+  CONSTRAINT `ck_log_operacao` CHECK ((`operacao` in (_utf8mb4'INSERT',_utf8mb4'UPDATE',_utf8mb4'DELETE')))
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `log_auditoria`
+--
+
+LOCK TABLES `log_auditoria` WRITE;
+/*!40000 ALTER TABLE `log_auditoria` DISABLE KEYS */;
+INSERT INTO `log_auditoria` VALUES (1,NULL,'organizacao','INSERT',1,NULL,'{\"cnpj\": \"11111111000101\", \"nome\": \"Padaria Pao Dourado\", \"tipo\": \"ESTABELECIMENTO\", \"ativo\": 1, \"email\": \"contato@paodourado.example\", \"telefone\": \"1130000001\", \"id_endereco\": 1, \"id_organizacao\": 1}','2026-11-30 19:17:39'),(2,NULL,'organizacao','INSERT',2,NULL,'{\"cnpj\": \"22222222000102\", \"nome\": \"Restaurante Sabor da Terra\", \"tipo\": \"ESTABELECIMENTO\", \"ativo\": 1, \"email\": \"contato@sabordaterra.example\", \"telefone\": \"1130000002\", \"id_endereco\": 2, \"id_organizacao\": 2}','2026-11-30 19:17:39'),(3,NULL,'organizacao','INSERT',3,NULL,'{\"cnpj\": \"33333333000103\", \"nome\": \"Mercado Bom Preco\", \"tipo\": \"ESTABELECIMENTO\", \"ativo\": 1, \"email\": \"contato@bompreco.example\", \"telefone\": \"1130000003\", \"id_endereco\": 3, \"id_organizacao\": 3}','2026-11-30 19:17:39'),(4,NULL,'organizacao','INSERT',4,NULL,'{\"cnpj\": \"44444444000104\", \"nome\": \"Banco de Alimentos Esperanca\", \"tipo\": \"INSTITUICAO\", \"ativo\": 1, \"email\": \"contato@esperanca.example\", \"telefone\": \"1130000004\", \"id_endereco\": 4, \"id_organizacao\": 4}','2026-11-30 19:17:39'),(5,NULL,'organizacao','INSERT',5,NULL,'{\"cnpj\": \"55555555000105\", \"nome\": \"ONG Maos Solidarias\", \"tipo\": \"INSTITUICAO\", \"ativo\": 1, \"email\": \"contato@maossolidarias.example\", \"telefone\": \"1130000005\", \"id_endereco\": 5, \"id_organizacao\": 5}','2026-11-30 19:17:39'),(6,NULL,'organizacao','INSERT',6,NULL,'{\"cnpj\": \"66666666000106\", \"nome\": \"Abrigo Casa Acolher\", \"tipo\": \"INSTITUICAO\", \"ativo\": 1, \"email\": \"contato@casaacolher.example\", \"telefone\": \"1130000006\", \"id_endereco\": 6, \"id_organizacao\": 6}','2026-11-30 19:17:39'),(7,NULL,'doacao','INSERT',1,NULL,'{\"status\": \"CONCLUIDO\", \"id_doacao\": 1, \"data_doacao\": \"2026-11-22\", \"id_organizacao\": 4}','2026-11-30 20:19:57'),(8,NULL,'doacao','INSERT',2,NULL,'{\"status\": \"CONCLUIDO\", \"id_doacao\": 2, \"data_doacao\": \"2026-11-26\", \"id_organizacao\": 5}','2026-11-30 20:19:57'),(9,NULL,'doacao','INSERT',3,NULL,'{\"status\": \"CONCLUIDO\", \"id_doacao\": 3, \"data_doacao\": \"2026-11-29\", \"id_organizacao\": 6}','2026-11-30 20:19:57'),(10,NULL,'doacao','INSERT',4,NULL,'{\"status\": \"RESERVADO\", \"id_doacao\": 4, \"data_doacao\": \"2026-11-30\", \"id_organizacao\": 4}','2026-11-30 20:19:57'),(11,NULL,'item_doacao','INSERT',1,NULL,'{\"id_doacao\": 1, \"id_oferta\": 1, \"id_item_doacao\": 1, \"quantidade_doada\": 15.00}','2026-11-30 20:20:40'),(12,NULL,'item_doacao','INSERT',2,NULL,'{\"id_doacao\": 2, \"id_oferta\": 2, \"id_item_doacao\": 2, \"quantidade_doada\": 12.00}','2026-11-30 20:20:40'),(13,NULL,'item_doacao','INSERT',3,NULL,'{\"id_doacao\": 3, \"id_oferta\": 6, \"id_item_doacao\": 3, \"quantidade_doada\": 10.00}','2026-11-30 20:20:40'),(14,NULL,'item_doacao','INSERT',4,NULL,'{\"id_doacao\": 4, \"id_oferta\": 4, \"id_item_doacao\": 4, \"quantidade_doada\": 5.00}','2026-11-30 20:20:40'),(15,1,'oferta_alimento','UPDATE',8,'{\"status\": \"DISPONIVEL\", \"id_oferta\": 8, \"data_oferta\": \"2026-11-10\", \"id_alimento\": 5, \"data_validade\": \"2026-12-30\", \"id_organizacao\": 3, \"quantidade_disponivel\": 50.00}','{\"status\": \"DISPONIVEL\", \"id_oferta\": 8, \"data_oferta\": \"2026-11-10\", \"id_alimento\": 5, \"data_validade\": \"2026-12-30\", \"id_organizacao\": 3, \"quantidade_disponivel\": 10.00}','2026-11-30 23:29:14');
+/*!40000 ALTER TABLE `log_auditoria` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `oferta_alimento`
+--
+
+DROP TABLE IF EXISTS `oferta_alimento`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `oferta_alimento` (
+  `id_oferta` int NOT NULL AUTO_INCREMENT,
+  `id_organizacao` int NOT NULL,
+  `id_alimento` int NOT NULL,
+  `quantidade_disponivel` decimal(10,2) DEFAULT NULL,
+  `data_oferta` date NOT NULL DEFAULT (curdate()),
+  `data_validade` date NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'DISPONIVEL',
+  PRIMARY KEY (`id_oferta`),
+  KEY `fk_oferta_organizacao` (`id_organizacao`),
+  KEY `fk_oferta_alimento` (`id_alimento`),
+  KEY `idx_oferta_status_validade` (`status`,`data_validade`),
+  CONSTRAINT `fk_oferta_alimento` FOREIGN KEY (`id_alimento`) REFERENCES `alimento` (`id_alimento`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_oferta_organizacao` FOREIGN KEY (`id_organizacao`) REFERENCES `organizacao` (`id_organizacao`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_oferta_quantidade` CHECK ((`quantidade_disponivel` >= 0)),
+  CONSTRAINT `ck_oferta_status` CHECK ((`status` in (_utf8mb4'DISPONIVEL',_utf8mb4'RESERVADO',_utf8mb4'COLETADA',_utf8mb4'EXPIRADA'))),
+  CONSTRAINT `ck_oferta_validade` CHECK ((`data_validade` >= `data_oferta`))
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `oferta_alimento`
+--
+
+LOCK TABLES `oferta_alimento` WRITE;
+/*!40000 ALTER TABLE `oferta_alimento` DISABLE KEYS */;
+INSERT INTO `oferta_alimento` VALUES (1,1,1,5.00,'2026-11-20','2026-12-01','DISPONIVEL'),(2,1,1,0.00,'2026-11-25','2026-12-01','COLETADA'),(3,2,6,30.00,'2026-11-30','2026-12-02','DISPONIVEL'),(4,3,2,40.00,'2026-11-28','2026-12-03','DISPONIVEL'),(5,3,3,25.00,'2026-11-29','2026-12-02','DISPONIVEL'),(6,2,6,0.00,'2026-11-27','2026-12-01','COLETADA'),(7,1,4,8.00,'2026-11-30','2026-12-05','DISPONIVEL'),(8,3,5,10.00,'2026-11-10','2026-12-30','DISPONIVEL');
+/*!40000 ALTER TABLE `oferta_alimento` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `organizacao`
+--
+
+DROP TABLE IF EXISTS `organizacao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `organizacao` (
+  `id_organizacao` int NOT NULL AUTO_INCREMENT,
+  `id_endereco` int NOT NULL,
+  `tipo` varchar(15) NOT NULL,
+  `nome` varchar(100) NOT NULL,
+  `CNPJ` char(14) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `telefone` varchar(20) DEFAULT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT '1',
+  `data_cadastro` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_atualizacao` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_organizacao`),
+  UNIQUE KEY `uq_organizacao_CNPJ` (`CNPJ`),
+  KEY `fk_organizacao_endereco` (`id_endereco`),
+  CONSTRAINT `fk_organizacao_endereco` FOREIGN KEY (`id_endereco`) REFERENCES `endereco` (`id_endereco`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_organizacai_tipo` CHECK ((`tipo` in (_utf8mb4'ESTABELECIMENTO',_utf8mb4'INSTITUICAO'))),
+  CONSTRAINT `ck_organizacao_cnpj` CHECK (((char_length(`CNPJ`) = 14) and (not(regexp_like(`CNPJ`,_utf8mb4'[^0-9]')))))
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `organizacao`
+--
+
+LOCK TABLES `organizacao` WRITE;
+/*!40000 ALTER TABLE `organizacao` DISABLE KEYS */;
+INSERT INTO `organizacao` VALUES (1,1,'ESTABELECIMENTO','Padaria Pao Dourado','11111111000101','contato@paodourado.example','1130000001',1,'2026-11-30 19:17:39',NULL),(2,2,'ESTABELECIMENTO','Restaurante Sabor da Terra','22222222000102','contato@sabordaterra.example','1130000002',1,'2026-11-30 19:17:39',NULL),(3,3,'ESTABELECIMENTO','Mercado Bom Preco','33333333000103','contato@bompreco.example','1130000003',1,'2026-11-30 19:17:39',NULL),(4,4,'INSTITUICAO','Banco de Alimentos Esperanca','44444444000104','contato@esperanca.example','1130000004',1,'2026-11-30 19:17:39',NULL),(5,5,'INSTITUICAO','ONG Maos Solidarias','55555555000105','contato@maossolidarias.example','1130000005',1,'2026-11-30 19:17:39',NULL),(6,6,'INSTITUICAO','Abrigo Casa Acolher','66666666000106','contato@casaacolher.example','1130000006',1,'2026-11-30 19:17:39',NULL);
+/*!40000 ALTER TABLE `organizacao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `retirada_entrega`
+--
+
+DROP TABLE IF EXISTS `retirada_entrega`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `retirada_entrega` (
+  `id_retirada` int NOT NULL AUTO_INCREMENT,
+  `id_doacao` int NOT NULL,
+  `id_voluntario` int DEFAULT NULL,
+  `data_entrega` date NOT NULL,
+  `data_realizada` date DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'AGENDADA',
+  `observacao` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id_retirada`),
+  CONSTRAINT `ck_retirada_status` CHECK ((`status` in (_utf8mb4'AGENDADA',_utf8mb4'REALIZADA',_utf8mb4'CANCELADA')))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `retirada_entrega`
+--
+
+LOCK TABLES `retirada_entrega` WRITE;
+/*!40000 ALTER TABLE `retirada_entrega` DISABLE KEYS */;
+INSERT INTO `retirada_entrega` VALUES (1,1,1,'2026-11-22','2026-11-22','REALIZADA','Retirada sem intercorrencias'),(2,2,2,'2026-11-26','2026-11-26','REALIZADA',NULL),(3,3,1,'2026-11-29','2026-11-29','REALIZADA',NULL),(4,4,NULL,'2026-12-01',NULL,'AGENDADA','Aguardando voluntario');
+/*!40000 ALTER TABLE `retirada_entrega` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `usuario`
+--
+
+DROP TABLE IF EXISTS `usuario`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `usuario` (
+  `id_usuario` int NOT NULL AUTO_INCREMENT,
+  `id_organizacao` int DEFAULT NULL,
+  `nome` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `senha_hash` varchar(255) NOT NULL,
+  `perfil` varchar(20) NOT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT '1',
+  `data_cadastro` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_usuario`),
+  UNIQUE KEY `un_usuario_email` (`email`),
+  KEY `fk_usuario_organicao` (`id_organizacao`),
+  CONSTRAINT `fk_usuario_organicao` FOREIGN KEY (`id_organizacao`) REFERENCES `organizacao` (`id_organizacao`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_usuario_perfil` CHECK ((`perfil` in (_utf8mb4'ADMIN',_utf8mb4'DOADOR',_utf8mb4'INSTITUICAO',_utf8mb4'ANALISTA')))
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `usuario`
+--
+
+LOCK TABLES `usuario` WRITE;
+/*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
+INSERT INTO `usuario` VALUES (1,NULL,'Admin FoodLoop','admin@foodloop.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000001','ADMIN',1,'2026-11-30 20:09:15'),(2,NULL,'Analista de Impacto','analista@foodloop.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000002','ANALISTA',1,'2026-11-30 20:09:15'),(3,1,'Gerente da Padaria','gerente@paodourado.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000003','DOADOR',1,'2026-11-30 20:09:15'),(4,2,'Chef do Restaurante','chef@sabordaterra.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000004','DOADOR',1,'2026-11-30 20:09:15'),(5,4,'Coordenador do Banco','coord@esperanca.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000005','INSTITUICAO',1,'2026-11-30 20:09:15'),(6,5,'Voluntaria da ONG','vol@maossolidarias.example','$2b$12$HASH_FICTICIO_APENAS_PARA_TESTE_0000000000000000000006','INSTITUICAO',1,'2026-11-30 20:09:15');
+/*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `voluntario`
+--
+
+DROP TABLE IF EXISTS `voluntario`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `voluntario` (
+  `id_voluntario` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  `telefone` varchar(20) NOT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id_voluntario`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `voluntario`
+--
+
+LOCK TABLES `voluntario` WRITE;
+/*!40000 ALTER TABLE `voluntario` DISABLE KEYS */;
+INSERT INTO `voluntario` VALUES (1,'Carlos Almeida','11990000001','carlos@example.com',1),(2,'Marina Souza','11990000002','marina@example.com',1),(3,'Pedro Lima','11990000003',NULL,1);
+/*!40000 ALTER TABLE `voluntario` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Temporary view structure for view `vw_demandas_abertas`
+--
+
+DROP TABLE IF EXISTS `vw_demandas_abertas`;
+/*!50001 DROP VIEW IF EXISTS `vw_demandas_abertas`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_demandas_abertas` AS SELECT 
+ 1 AS `id_demanda`,
+ 1 AS `instituicao`,
+ 1 AS `alimento`,
+ 1 AS `quantidade_necessaria`,
+ 1 AS `periodo_referencia`,
+ 1 AS `data_prevista`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `vw_impacto_mensal`
+--
+
+DROP TABLE IF EXISTS `vw_impacto_mensal`;
+/*!50001 DROP VIEW IF EXISTS `vw_impacto_mensal`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_impacto_mensal` AS SELECT 
+ 1 AS `mes`,
+ 1 AS `kg_aproveitamendos`,
+ 1 AS `refeicoes_equivalentes`,
+ 1 AS `co2_evitado_kg`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `vw_ofertas_disponiveis`
+--
+
+DROP TABLE IF EXISTS `vw_ofertas_disponiveis`;
+/*!50001 DROP VIEW IF EXISTS `vw_ofertas_disponiveis`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_ofertas_disponiveis` AS SELECT 
+ 1 AS `id_oferta`,
+ 1 AS `doador`,
+ 1 AS `cidade`,
+ 1 AS `bairro`,
+ 1 AS `alimento`,
+ 1 AS `categoria`,
+ 1 AS `quantidade_disponivel`,
+ 1 AS `unidade_medida`,
+ 1 AS `data_validade`,
+ 1 AS `dias_para_vencer`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `vw_ofertas_vencendo`
+--
+
+DROP TABLE IF EXISTS `vw_ofertas_vencendo`;
+/*!50001 DROP VIEW IF EXISTS `vw_ofertas_vencendo`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_ofertas_vencendo` AS SELECT 
+ 1 AS `id_oferta`,
+ 1 AS `doador`,
+ 1 AS `alimento`,
+ 1 AS `quantidade_disponivel`,
+ 1 AS `data_validade`,
+ 1 AS `dias_para_vencer`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `vw_ranking_doadores`
+--
+
+DROP TABLE IF EXISTS `vw_ranking_doadores`;
+/*!50001 DROP VIEW IF EXISTS `vw_ranking_doadores`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_ranking_doadores` AS SELECT 
+ 1 AS `id_organizacao`,
+ 1 AS `doador`,
+ 1 AS `doacoes_concluidas`,
+ 1 AS `kg_doados`,
+ 1 AS `posicao`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `vw_taxa_aproveitamento`
+--
+
+DROP TABLE IF EXISTS `vw_taxa_aproveitamento`;
+/*!50001 DROP VIEW IF EXISTS `vw_taxa_aproveitamento`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `vw_taxa_aproveitamento` AS SELECT 
+ 1 AS `mes`,
+ 1 AS `kg_aproveitados`,
+ 1 AS `kg_descartados`,
+ 1 AS `taxa_aproveitamento_pct`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Final view structure for view `vw_demandas_abertas`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_demandas_abertas`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_demandas_abertas` AS select `dm`.`id_demanda` AS `id_demanda`,`org`.`nome` AS `instituicao`,`a`.`nome` AS `alimento`,`dm`.`quantidade_necessaria` AS `quantidade_necessaria`,`dm`.`periodo_referencia` AS `periodo_referencia`,`dm`.`data_prevista` AS `data_prevista` from ((`demanda_instituicao` `dm` join `organizacao` `org` on((`org`.`id_organizacao` = `dm`.`id_organizacao`))) join `alimento` `a` on((`a`.`id_alimento` = `dm`.`id_alimento`))) where (`dm`.`status` = 'ABERTA') */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `vw_impacto_mensal`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_impacto_mensal`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_impacto_mensal` AS select date_format(`d`.`data_doacao`,'%Y-%m') AS `mes`,sum(`i`.`quantidade_doada`) AS `kg_aproveitamendos`,sum((`i`.`quantidade_doada` * `a`.`refeicoes_por_kg`)) AS `refeicoes_equivalentes`,sum((`i`.`quantidade_doada` * `a`.`fator_co2_kg`)) AS `co2_evitado_kg` from (((`doacao` `d` join `item_doacao` `i` on((`i`.`id_doacao` = `d`.`id_doacao`))) join `oferta_alimento` `o` on((`o`.`id_oferta` = `i`.`id_oferta`))) join `alimento` `a` on((`a`.`id_alimento` = `o`.`id_alimento`))) where (`d`.`status` = 'CONCLUIDO') group by date_format(`d`.`data_doacao`,'%Y-%m') */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `vw_ofertas_disponiveis`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_ofertas_disponiveis`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_ofertas_disponiveis` AS select `o`.`id_oferta` AS `id_oferta`,`org`.`nome` AS `doador`,`e`.`cidade` AS `cidade`,`e`.`bairro` AS `bairro`,`a`.`nome` AS `alimento`,`c`.`nome` AS `categoria`,`o`.`quantidade_disponivel` AS `quantidade_disponivel`,`a`.`unidade_medida` AS `unidade_medida`,`o`.`data_validade` AS `data_validade`,(to_days(`o`.`data_validade`) - to_days(curdate())) AS `dias_para_vencer` from ((((`oferta_alimento` `o` join `organizacao` `org` on((`org`.`id_organizacao` = `o`.`id_organizacao`))) join `endereco` `e` on((`e`.`id_endereco` = `org`.`id_endereco`))) join `alimento` `a` on((`a`.`id_alimento` = `o`.`id_alimento`))) join `categoria_alimento` `c` on((`c`.`id_categoria` = `a`.`id_categoria`))) where ((`o`.`status` = 'DISPONIVEL') and (`o`.`quantidade_disponivel` > 0) and (`o`.`data_validade` >= curdate())) */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `vw_ofertas_vencendo`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_ofertas_vencendo`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_ofertas_vencendo` AS select `vw_ofertas_disponiveis`.`id_oferta` AS `id_oferta`,`vw_ofertas_disponiveis`.`doador` AS `doador`,`vw_ofertas_disponiveis`.`alimento` AS `alimento`,`vw_ofertas_disponiveis`.`quantidade_disponivel` AS `quantidade_disponivel`,`vw_ofertas_disponiveis`.`data_validade` AS `data_validade`,`vw_ofertas_disponiveis`.`dias_para_vencer` AS `dias_para_vencer` from `vw_ofertas_disponiveis` where (`vw_ofertas_disponiveis`.`dias_para_vencer` <= 2) */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `vw_ranking_doadores`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_ranking_doadores`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_ranking_doadores` AS select `org`.`id_organizacao` AS `id_organizacao`,`org`.`nome` AS `doador`,count(distinct `d`.`id_doacao`) AS `doacoes_concluidas`,sum(`i`.`quantidade_doada`) AS `kg_doados`,rank() OVER (ORDER BY sum(`i`.`quantidade_doada`) desc )  AS `posicao` from (((`doacao` `d` join `item_doacao` `i` on((`i`.`id_doacao` = `d`.`id_doacao`))) join `oferta_alimento` `o` on((`o`.`id_oferta` = `i`.`id_oferta`))) join `organizacao` `org` on((`org`.`id_organizacao` = `o`.`id_organizacao`))) where (`d`.`status` = 'CONCLUIDA') group by `org`.`id_organizacao`,`org`.`nome` */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `vw_taxa_aproveitamento`
+--
+
+/*!50001 DROP VIEW IF EXISTS `vw_taxa_aproveitamento`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `vw_taxa_aproveitamento` AS select date_format(`h`.`data_registro`,'%Y-%m') AS `mes`,sum(`h`.`quantidade_aproveitada`) AS `kg_aproveitados`,sum(`h`.`quantidade_descartada`) AS `kg_descartados`,round(((100 * sum(`h`.`quantidade_aproveitada`)) / nullif((sum(`h`.`quantidade_aproveitada`) + sum(`h`.`quantidade_descartada`)),0)),2) AS `taxa_aproveitamento_pct` from `historico_desperdicio` `h` group by date_format(`h`.`data_registro`,'%Y-%m') */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-11-30 21:17:48
